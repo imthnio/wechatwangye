@@ -2,7 +2,7 @@
 # wechatwangye — one-click installer for ninehills/weixin-runtime
 # Repository: https://github.com/imthnio/wechatwangye
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/imthnio/wechatwangye/main/install.sh | sh
+#   curl -fsSL https://github.com/imthnio/wechatwangye/raw/refs/heads/main/install.sh | sh
 #   sh install.sh [--check|--dry-run|--update|--status|--logs|--uninstall|--purge|--force|--help]
 
 set -eu
@@ -64,7 +64,7 @@ usage() {
 wechatwangye — weixin-runtime 一键部署脚本
 
 用法:
-  curl -fsSL https://raw.githubusercontent.com/imthnio/wechatwangye/main/install.sh | sh
+  curl -fsSL https://github.com/imthnio/wechatwangye/raw/refs/heads/main/install.sh | sh
   sh install.sh [选项]
 
 选项:

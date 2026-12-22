@@ -7,13 +7,13 @@
 在目标服务器上以 `root` 执行（普通用户需具备 `sudo`）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/imthnio/wechatwangye/main/install.sh | sh
+curl -fsSL https://github.com/imthnio/wechatwangye/raw/refs/heads/main/install.sh | sh
 ```
 
 或者先下载再运行：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/imthnio/wechatwangye/main/install.sh -o install.sh
+curl -fsSL https://github.com/imthnio/wechatwangye/raw/refs/heads/main/install.sh -o install.sh
 sh install.sh
 ```
 
