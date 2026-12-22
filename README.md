@@ -2,6 +2,8 @@
 
 `weixin-runtime`（[ninehills/weixin-runtime](https://github.com/ninehills/weixin-runtime)）的一键部署脚本：把「Linux 微信 Web 桌面（Selkies + Pelorus）+ 本地聊天记录 CLI / MCP（wx-cli）」自动装到一台 Linux 服务器上，并打印可直接访问的地址和自动生成的强密码。
 
+**在满足配置的服务器上，脚本要求服务器至少有 1800 MiB 内存、5120 MiB 可用磁盘，推荐 2 核 / 4 GB 内存 / 20 GB 磁盘。**
+
 ## 一键运行
 
 在目标服务器上以 `root` 执行（普通用户需具备 `sudo`）：
