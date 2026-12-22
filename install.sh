@@ -402,11 +402,12 @@ install_docker() {
             info "使用 apt 安装 Docker..."
             $SUDO apt-get update -y
             $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates curl gnupg
-            if fetch_url https://get.docker.com /tmp/get-docker.sh; then
-                if ! $SUDO sh /tmp/get-docker.sh; then
+            gd=$(mktemp /tmp/get-docker.XXXXXX 2>/dev/null || printf '/tmp/get-docker.sh')
+            if fetch_url https://get.docker.com "$gd"; then
+                if ! $SUDO sh "$gd"; then
                     warn "官方安装脚本失败，尝试发行版 docker.io 包。"
                 fi
-                rm -f /tmp/get-docker.sh
+                rm -f "$gd"
             fi
             if ! have docker; then
                 $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io
@@ -415,11 +416,12 @@ install_docker() {
         dnf|yum)
             info "使用 $PKG_MGR 安装 Docker..."
             $SUDO "$PKG_MGR" install -y curl ca-certificates
-            if fetch_url https://get.docker.com /tmp/get-docker.sh; then
-                if ! $SUDO sh /tmp/get-docker.sh; then
+            gd=$(mktemp /tmp/get-docker.XXXXXX 2>/dev/null || printf '/tmp/get-docker.sh')
+            if fetch_url https://get.docker.com "$gd"; then
+                if ! $SUDO sh "$gd"; then
                     warn "官方安装脚本失败，尝试发行版 docker 包。"
                 fi
-                rm -f /tmp/get-docker.sh
+                rm -f "$gd"
             fi
             if ! have docker; then
                 $SUDO "$PKG_MGR" install -y docker
@@ -463,6 +465,11 @@ start_docker() {
             $SUDO rc-service docker start >/dev/null 2>&1 || true
             ;;
         sysv)
+            if have update-rc.d; then
+                $SUDO update-rc.d docker defaults >/dev/null 2>&1 || true
+            elif have chkconfig; then
+                $SUDO chkconfig docker on >/dev/null 2>&1 || true
+            fi
             $SUDO service docker start >/dev/null 2>&1 || true
             ;;
         *)
@@ -623,7 +630,7 @@ adopt_existing_ports() {
 }
 
 pull_image() {
-    info "拉取镜像 $IMAGE（压缩层约 1 GB，首次较慢）..."
+    info "拉取镜像 $IMAGE（首次较慢，上游镜像压缩层约 1 GB）..."
     if ! $SUDO docker pull "$IMAGE"; then
         warn "镜像拉取失败。"
         warn "请检查服务器到 ghcr.io 的网络；如遇限流，可先执行 docker login ghcr.io。"
@@ -634,7 +641,10 @@ pull_image() {
 
 run_container() {
     info "创建并启动容器 $CONTAINER_NAME ..."
-    mkdir -p "$DATA_DIR/files"
+    if ! mkdir -p "$DATA_DIR/files"; then
+        warn "无法创建数据目录：$DATA_DIR/files（请检查权限）。"
+        return 1
+    fi
     gpu_args=""
     if [ "$ENABLE_GPU" = "1" ] && [ -d /dev/dri ]; then
         gpu_args="--device /dev/dri:/dev/dri"

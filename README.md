@@ -138,8 +138,13 @@ HTTP_PORT=13000 HTTPS_PORT=13001 WEIXIN_RUNTIME_DIR=/opt/weixin-data sh install.
 
 ## 测试记录
 
-- 已在一台 Alpine Linux 3.20.8（LXC，1 核 / 488 MiB 内存 / 896 MiB 可用磁盘）测试机上验证：脚本能正确识别系统、架构、容器环境、包管理器与资源；因内存和磁盘低于最低要求，`--check` 与默认安装均以退出码 `2` 停止并给出升级建议，未对测试机做任何修改。
-- 完整 Docker 安装与容器启动路径需要在满足上表要求的服务器上执行。
+测试时间：2026-12-23。测试机：Alpine Linux 3.20.8（LXC 容器，x86_64，1 vCPU，488 MiB 内存，896 MiB 可用磁盘）。
+
+- `--check`：正确识别 Alpine 3.20.8 / x86_64 / LXC / OpenRC / apk，报告内存 488 MiB、可用磁盘 896 MiB 低于最低要求，退出码 `2`，未修改系统。
+- 默认安装：同样在预检阶段停止（退出码 `2`），未安装任何软件。
+- `--dry-run`（配 `FORCE=1`）：正确输出将执行的 Docker 安装、拉取、运行与健康检查命令，退出码 `0`。
+- 强制安装链路测试（`FORCE=1 WEIXIN_IMAGE=hello-world:latest`）：脚本通过 `apk` 自动安装 Docker 26.1.5，通过 OpenRC 启动 Docker 服务，并成功拉取镜像；但该测试机是 1 GB 磁盘 / 512 MB 内存的 LXC 小容器，`docker run` 被 LXC 内核 keyring 配额拦截，且可用磁盘远小于上游镜像压缩层（约 995 MB）及解压后所需空间。测试后已卸载 Docker 并清理容器、镜像与数据目录，测试机恢复原状。
+- 结论：环境识别、资源预检、Docker 自动安装、服务启动与镜像拉取均已在真实 Linux 环境验证；完整微信桌面容器的运行需要满足上表要求的服务器。
 
 ## 上游与许可
 
